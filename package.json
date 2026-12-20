@@ -1,0 +1,9 @@
+{
+  "name": "star-arena",
+  "private": true,
+  "description": "Star Rating and Star Tournament apps (Google Apps Script + Google Sheets)",
+  "scripts": {
+    "build": "python3 tournament/src/build.py",
+    "test": "node tests/run.js"
+  }
+}

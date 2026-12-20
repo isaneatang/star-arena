@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Star Tournament · Admin panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090c13;--card:#121923;--tile:#151d28;--line:#263243;--gold:#f4b731;--tx:#f4f6fa;--mut:#9aa6b5;--blue:#5b9df5;--hd:'Barlow Condensed','Arial Narrow',sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Barlow,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+.eb{font:600 12px var(--hd);letter-spacing:.3em;text-transform:uppercase;color:var(--blue)}
+h1{font:800 clamp(44px,12vw,64px)/.92 var(--hd);color:var(--gold);margin:2px 0 0;text-transform:uppercase}
+h2{font:800 28px/1 var(--hd);text-transform:uppercase;margin:28px 0 12px}
+h2 b{color:var(--gold)}
+h3{font:700 18px var(--hd);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:14px}
+.bar label{display:flex;flex-direction:column;font:600 11px var(--hd);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);gap:4px}
+select,input,textarea{font:inherit;font-size:15px;background:var(--tile);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px}
+.full{width:100%}
+.btn{cursor:pointer;background:var(--gold);color:#090c13;border:0;border-radius:6px;padding:9px 14px;font:700 16px var(--hd);letter-spacing:.06em;text-transform:uppercase}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--line)}
+.btn.s{padding:5px 10px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:14px}
+.st{background:var(--tile);border-left:4px solid var(--gold);padding:8px 12px}
+.st small{display:block;font:600 11px var(--hd);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.st b{font:800 28px/1.1 var(--hd)}
+.mut{color:var(--mut);font-size:14px}
+.pw{display:flex;gap:8px;flex-wrap:wrap}
+.pw div{background:var(--tile);border-left:4px solid var(--gold);padding:6px 12px;font-size:14px}
+.pw b{font:700 18px var(--hd);display:block}
+.champ{background:var(--gold);color:#090c13;font:800 26px var(--hd);text-transform:uppercase;padding:10px 14px;margin-top:12px;border-radius:6px}
+.gg,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.gg .card,.cols .card{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:600 11px var(--hd);letter-spacing:.15em;color:var(--mut);text-align:center;padding:4px 2px}
+td{text-align:center;padding:5px 2px;border-top:1px solid var(--line)}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td:nth-child(2){font:700 17px var(--hd)}
+tr.q td:first-child{box-shadow:inset 3px 0 var(--gold)}
+.gm{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+.gm span:first-child{flex:1;text-align:right}.gm span:last-child{flex:1}
+.gm .sx{display:flex;gap:4px;align-items:center;white-space:nowrap;flex:none}
+.sc{width:44px;padding:5px;text-align:center}
+.br{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+.rd{min-width:210px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.km{background:var(--tile);border-left:3px solid var(--line)}
+.kr{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid var(--line)}
+.kr:first-child{border-top:0}
+.kr.win{color:var(--gold);font-weight:700}.kr.dim{color:var(--mut)}
+.kn{font:700 17px var(--hd)}
+[data-t]{cursor:pointer}
+.sel{outline:2px solid var(--blue);outline-offset:1px}
+.note{min-height:20px;margin-top:8px;font-size:14px;color:var(--blue)}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 14px var(--hd);letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin:10px 0 2px}
+.when{font-size:12px;color:var(--mut);text-align:center;padding-bottom:4px}
+.dt{font-size:12px;padding:3px}
+.gm select{flex:1;min-width:0}
+.wd td{color:var(--mut)}
+.wo{font-size:12px;padding:3px;max-width:150px}
+.sb{font:600 10px var(--hd);letter-spacing:.15em;color:#090c13;background:var(--blue);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:middle;font-style:normal}
+.sb.d{background:var(--gold)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.scroll{max-height:320px;overflow-y:auto;margin-top:8px}
+summary{cursor:pointer;font:700 18px var(--hd);text-transform:uppercase}
+ul{margin:8px 0 0;padding-left:20px}li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="eb">Stack Arena · Battle Royale</div>
+<h1>Star Tournament</h1>
+<div class="mut">Admin panel · separate link, password protected</div>
+<div id="gate">
+  <div class="bar"><input id="pw" type="password" placeholder="Admin password"><button class="btn" id="go">Unlock</button></div>
+  <div class="mut" style="margin-top:8px">Demo passwords: star or arena</div>
+</div>
+
+<div id="app" style="display:none">
+
+<div class="bar" style="margin-top:10px"><button class="btn g s" id="gr">Rules &amp; regulations ↓</button></div>
+<details class="card" open><summary>What this view includes</summary><ul>
+
+<li>Password sign-in. Each admin has their own password, shown in the log.</li>
+<li>Registration: add or remove teams, then close registration, which publishes the draw.</li>
+<li>Format: knockout only, single table, groups only, single table + knockout, or groups + knockout.</li>
+<li>Pick the number of groups (one group puts everyone in a single table) and how many teams advance.</li>
+<li>Draw: randomize and swap two teams. Format, groups and draw lock after the first result.</li>
+<li>Schedule: set a time for a whole round or for a single match, and change who plays in a match before it is played.</li>
+<li>Walkovers: mark a match as W/O and the winner gets 3 points with no score needed.</li>
+<li>Withdraw or reinstate a team mid-week. Its unplayed matches become walkovers for the opponents.</li>
+<li>Tiebreakers: when teams are level for a qualifying place, create the tiebreaker match.</li>
+<li>Edit knockout slots: choose who plays where, overriding the group results.</li>
+<li>Results: type scores, or approve and reject results sent in by captains.</li>
+<li>Rules and regulations: edit the text and it shows on the public page.</li>
+<li>Activity log of every change, and week controls.</li>
+<li>Steps are ordered on purpose: register, close, draw, play.</li>
+</ul></details>
+
+<div class="bar" id="adm">
+  <button class="btn" id="rg">Close registration &amp; draw</button>
+  <button class="btn g" id="rd">Randomize draw</button>
+  <label>Format<select id="fm"><option value="ko">Knockout only</option><option value="league">Single table</option><option value="groups">Groups only</option><option value="ltko">Single table + knockout</option><option value="gko">Groups + knockout</option></select></label>
+  <label id="gsl">Groups<select id="gs"></select></label>
+  <label id="ksl">Advance<select id="ks"></select></label>
+  <label>Current week<select id="wk"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+  <button class="btn g" id="fg">Auto-fill groups</button>
+  <button class="btn g" id="nr">Play next round</button>
+  <button class="btn g" id="sp">Simulate captain submissions</button>
+  <button class="btn g" id="rs">Reset week</button>
+  <button class="btn g" id="lk">Lock admin</button>
+</div>
+<div class="note" id="note"></div>
+
+<div class="stats" id="stats"></div>
+<div class="mut" id="fmt" style="margin-top:8px"></div>
+<div id="champ"></div>
+<div id="apanel"></div>
+<h2>Previous <b>Winners</b></h2>
+<div id="pwn"></div>
+<div id="groups"></div>
+<div id="tbp"></div>
+<div id="ko"></div>
+<h2>Registered <b>Teams</b></h2>
+<div class="card bar" style="margin-top:0"><input id="tn" placeholder="Team name"><input id="p1" placeholder="Player 1"><input id="p2" placeholder="Player 2 (optional)"><button class="btn" id="ad">Register team</button></div>
+<input class="full" id="tq" type="search" placeholder="Search team or player" autocomplete="off" style="margin-top:10px">
+<div class="scroll" id="tl"></div>
+<h2 id="rules">Rules &amp; <b>Regulations</b></h2>
+<div class="card" id="rl" style="margin-top:0"></div>
+<div class="card"><h3>Edit rules</h3><textarea class="full" id="rt" rows="10"></textarea><div class="bar" style="margin-top:8px"><button class="btn" id="rv">Save rules</button><button class="btn g" id="rr">Restore sample</button></div><div class="mut" style="margin-top:6px">Start a line with # for a heading, or - for a bullet.</div></div>
+</div>
+</div>
+
+<script>
+const ALLN=["Terminators","Voltage","THE BOMBERS","OMN3X","LONNERS","Team zero","2KILLAZ","Lordplays","Silo","Team HATE","Softbot","DON-VRX","PHANTOM FORCE","Bandit","Team Avail","Holy fathers","Spartans","DARK SYNDICATE","HAVOC HUNTERS","Shadow Protocol","DEADLYBOND","STEALTH","The AfterBoyz","Magical men","Titan","SHADOW REAPERS","Muzz Motion","OXYMORONLORD","9MBS911","Deadly hallows","Project X","Ricks","Reapers","KNIGHTS","Unsullied","Lost duals","THE END","Predators","Novice"].concat(Array.from({length:25},(_,i)=>"Squad "+(40+i)));
+const TAGS=["Ghost","Viper","Rex","Nova","Blaze","Echo","Rogue","Titan","Fang","Zed","Hawk","Jinx","Onyx","Rook","Sable","Volt"];
+const ALL=ALLN.map((n,i)=>{const a=TAGS[i%16]+(i*7%90+10),b=TAGS[(i*5+3)%16]+(i*11%90+10);return{n,p:i%4===3?[a]:[a,b]}});
+let T=ALL.slice(0,20);
+const PW=["Voltage","Silo","Titan"];
+const ADM={star:"Admin 1",arena:"Admin 2"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,s){a=a.slice();const r=rnd(s);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const RULES0="# Sample rules (replace with the real ones)\n# Registration\n- Teams are one or two players.\n- Registration closes before the draw.\n# Scoring\n- Win 3 points, draw 1 point, loss 0 points.\n- A draw means the score was level when the timer ended.\n- Walkover: the team that shows up gets 3 points, the other team 0.\n- Ties on points are broken by head-to-head, then most wins, then a tiebreaker match.\n- A team that withdraws forfeits its remaining matches (walkovers for its opponents).\n# Check-in\n- Check in before your lobby. You get a 10-minute grace period, then the match is forfeited.\n# Results\n- Every result is verified with screenshots or recordings.\n- Captains send results to the admins, who record them.\n# Disputes\n- Results are published with a 30-minute window. Your captain must file a dispute with evidence in that time.\n- Results are final once the window closes.";
+const S={wd:new Set(),tb:[],ov:null,ovEdit:false,edit:-1,fmt:autoFmt(T.length),kn:0,rules:RULES0,n:T.length,wk:3,adm:false,auth:"",reg:true,seed:482913,order:[],g:0,groups:[],gm:[],ko:{},sel:-1,pend:[],log:[]};
+const sync=()=>{S.n=T.length};
+const nm=i=>T[i].n,SOLO=i=>T[i].p.length===1;
+const WD=t=>S.wd.has(t);
+const pg=(x,k)=>x.p?x[k]/x.p:0;
+const win=m=>m.wo?m.wo:(m.sa!==""&&m.sb!==""?(+m.sa>+m.sb?"a":+m.sa<+m.sb?"b":"d"):"");
+const res=m=>{const r=win(m);if(r)return r;if(m.a>=0&&m.b>=0){const x=WD(m.a),y=WD(m.b);if(x&&!y)return"b";if(y&&!x)return"a"}return""};
+const has=m=>res(m)!=="";
+const tbr=m=>m.wo?m.wo:(m.sa!==""&&m.sb!==""&&+m.sa!==+m.sb?(+m.sa>+m.sb?"a":"b"):"");
+const xtb=x=>S.tb.filter(m=>m.g==="x"&&((tbr(m)==="a"&&m.a===x.t)||(tbr(m)==="b"&&m.b===x.t))).length;
+const cmpG=(x,y)=>pg(y,"pts")-pg(x,"pts")||pg(y,"w")-pg(x,"w")||xtb(y)-xtb(x)||S.order.indexOf(x.t)-S.order.indexOf(y.t);
+const dec=m=>m.sa!==""||m.sb!==""||!!m.wo;
+const hasRes=()=>S.gm.some(dec)||S.tb.some(dec)||Object.values(S.ko).some(dec);
+const koRes=()=>Object.values(S.ko).some(dec);
+const gdone=()=>S.gm.every(has);
+const qdone=()=>gdone()&&(!!S.ov||!ties().length);
+const FM={ko:"Knockout only",league:"Single table",groups:"Groups only",ltko:"Single table + knockout",gko:"Groups + knockout"};
+const hasKO=()=>S.fmt==="ko"||S.fmt==="ltko"||S.fmt==="gko";
+const gR=()=>[Math.max(1,Math.ceil(S.n/5)),Math.max(1,Math.floor(S.n/3))];
+const gN=()=>S.fmt==="league"||S.fmt==="ltko"?1:S.fmt==="ko"?0:Math.min(Math.max(S.g,gR()[0]),gR()[1]);
+const sz=g=>Array.from({length:g},(_,i)=>Math.floor(S.n/g)+(i<S.n%g?1:0));
+const KOPT=()=>[2,4,6,8,12,16].filter(k=>k<=(S.fmt==="gko"?2*S.groups.length:S.n));
+const K=()=>{if(S.fmt==="ko")return S.n;const o=KOPT();if(S.kn&&o.includes(S.kn))return S.kn;const w=S.fmt==="gko"?(S.groups.length>8?16:8):4;return o.filter(k=>k<=w).pop()||o[0]||2};
+function autoFmt(n){return[2,4,8,16,32].includes(n)?"ko":n<=10?"league":"gko"}
+const fmtT=w=>{try{return new Date(w).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return w}};
+const rulesHTML=t=>t.split("\\n").map(l=>{l=l.trim();if(!l)return"";if(l[0]==="#")return`<h3 style="margin-top:12px;color:var(--gold)">${esc(l.replace(/^#+\\s*/,""))}</h3>`;if(l[0]==="-")return`<div style="padding:2px 0">• ${esc(l.slice(1).trim())}</div>`;return`<p style="margin:6px 0">${esc(l)}</p>`}).join("")||'<div class="mut">Rules will be added here.</div>';
+const EDIT=()=>S.adm&&!S.reg,SWAP=()=>EDIT()&&!hasRes();
+const tl=t=>esc(nm(t))+(SOLO(t)?'<i class="sb">SOLO</i>':"")+(WD(t)?'<i class="sb" style="background:var(--mut)">WD</i>':"");
+const tn=t=>t>=0?tl(t):t===-1?"BYE":"TBD";
+const note=t=>{$("note").textContent=t||""};
+const lg=x=>{S.log.unshift({x,w:S.auth||"Admin",t:new Date().toTimeString().slice(0,5)});S.log=S.log.slice(0,8)};
+
+function layout(){
+  if(S.order.length!==S.n)S.order=shuf([...Array(S.n).keys()],S.seed);
+  S.groups=[];S.gm=[];S.edit=-1;S.tb=[];S.ov=null;S.ovEdit=false;const g=gN();if(!g)return;
+  let p=0;sz(g).forEach(c=>{S.groups.push(S.order.slice(p,p+c));p+=c});
+  S.groups.forEach((G,gi)=>{
+    const r=rnd(S.seed+gi),m=shuf(G,S.seed+gi*7+1);if(m.length%2)m.push(-1);const h=m.length;
+    for(let rd=0;rd<h-1;rd++){
+      const pr=[];
+      for(let i=0;i<h/2;i++){const a=m[i],b=m[h-1-i];if(a!==-1&&b!==-1)pr.push(r()<.5?[a,b]:[b,a])}
+      shuf(pr.map((_,i)=>i),S.seed+rd).forEach(i=>S.gm.push({g:gi,rd:rd+1,a:pr[i][0],b:pr[i][1],sa:"",sb:"",tm:""}));
+      m.splice(1,0,m.pop());
+    }
+  });
+}
+function stand(gi){
+  const X={};S.groups[gi].forEach(t=>X[t]={t,p:0,w:0,d:0,l:0,pts:0,h:0,tb:0});
+  const M=S.gm.filter(m=>m.g===gi&&has(m));
+  M.forEach(m=>{const r=res(m),x=X[m.a],y=X[m.b];x.p++;y.p++;
+    if(r==="a"){x.w++;y.l++;x.pts+=3}else if(r==="b"){y.w++;x.l++;y.pts+=3}else{x.d++;y.d++;x.pts++;y.pts++}});
+  M.forEach(m=>{const x=X[m.a],y=X[m.b];if(x.pts!==y.pts)return;const r=res(m);x.h+=r==="a"?3:r==="d"?1:0;y.h+=r==="b"?3:r==="d"?1:0});
+  S.tb.forEach(m=>{if(m.g!==gi)return;const r=tbr(m);if(r==="a")X[m.a].tb++;else if(r==="b")X[m.b].tb++});
+  const L=Object.values(X).sort((x,y)=>y.pts-x.pts||y.h-x.h||y.w-x.w||y.tb-x.tb||S.order.indexOf(x.t)-S.order.indexOf(y.t));
+  const eq=(x,y)=>x.pts===y.pts&&x.h===y.h&&x.w===y.w&&x.tb===y.tb;
+  L.forEach((x,i)=>{x.cl=i&&eq(x,L[i-1])?L[i-1].cl:i});
+  L.forEach(x=>{x.tie=L.some(y=>y!==x&&y.cl===x.cl)});
+  return L;
+}
+function seeds(){
+  if(S.fmt==="ko")return S.order.slice();
+  if(S.fmt==="ltko")return stand(0).filter(x=>!WD(x.t)).slice(0,K()).map(x=>x.t);
+  const st=S.groups.map((_,i)=>stand(i).filter(x=>!WD(x.t)));
+  return st.map(s=>s[0]).filter(Boolean).sort(cmpG).concat(st.map(s=>s[1]).filter(Boolean).sort(cmpG)).slice(0,K()).map(x=>x.t);
+}
+function ties(){
+  if(!gdone()||!S.gm.length||S.ov||S.fmt==="groups"||S.fmt==="ko")return[];
+  const qs=S.fmt==="league"?new Set([(stand(0).find(x=>!WD(x.t))||{}).t]):new Set(seeds()),out=[];
+  const mix=a=>a.length>1&&a.some(t=>qs.has(t))&&a.some(t=>!qs.has(t));
+  S.groups.forEach((_,gi)=>{
+    const c={};stand(gi).filter(x=>!WD(x.t)).forEach(x=>{(c[x.cl]=c[x.cl]||[]).push(x.t)});
+    Object.values(c).forEach(a=>{if(mix(a))out.push({g:gi,teams:a})});
+  });
+  if(S.fmt==="gko"){
+    const st=S.groups.map((_,i)=>stand(i).filter(x=>!WD(x.t)));
+    [0,1].forEach(p=>{
+      const c={};st.map(x=>x[p]).filter(Boolean).forEach(x=>{const k=pg(x,"pts")+"|"+pg(x,"w")+"|"+xtb(x);(c[k]=c[k]||[]).push(x.t)});
+      Object.values(c).forEach(a=>{if(mix(a))out.push({g:"x",teams:a})});
+    });
+  }
+  return out;
+}
+function bracket(){
+  if(!hasKO())return[];
+  const done=qdone(),sd=seeds(),m=K();let Z=2;while(Z<m)Z*=2;
+  let o=[1];while(o.length<Z){const L=o.length;o=o.flatMap(x=>[x,2*L+1-x])}
+  let sl=S.ov&&S.ov.length===Z?S.ov.slice():o.map(q=>done?(q<=m&&sd[q-1]!==undefined?sd[q-1]:-1):-2),R=[],r=0;
+  while(sl.length>1){
+    const M=[],nx=[];
+    for(let i=0;i<sl.length;i+=2){
+      const a=sl[i],b=sl[i+1],k="r"+r+"m"+i/2,e=S.ko[k]||{sa:"",sb:"",wo:""},wa=a>=0&&WD(a),wb=b>=0&&WD(b);let w=-2;
+      if(a===-1)w=b;else if(b===-1)w=a;
+      else if(wa&&wb)w=-1;else if(wa)w=b;else if(wb)w=a;
+      else if(a>=0&&b>=0){const q=win(e);if(q==="a")w=a;else if(q==="b")w=b}
+      M.push({a,b,k,sa:e.sa,sb:e.sb,wo:e.wo||"",w,tm:e.tm||""});nx.push(w);
+    }
+    R.push(M);sl=nx;r++;
+  }
+  return R;
+}
+const playable=M=>M.some(m=>m.a>=0&&m.b>=0&&m.w===-2);
+function champ(){
+  if(hasKO()){const R=bracket(),w=R[R.length-1][0].w;return w>=0?w:-1}
+  return S.fmt==="league"&&S.gm.length&&gdone()?stand(0)[0].t:-1;
+}
+function fillGroups(r){S.gm.forEach(m=>{if(!has(m)){m.sa=String(Math.floor(r()*6));m.sb=String(Math.floor(r()*6))}})}
+function playRound(r){
+  const M=bracket().find(playable);if(!M)return false;
+  M.forEach(m=>{if(m.a>=0&&m.b>=0&&m.w===-2){const x=1+Math.floor(r()*5);let y=1+Math.floor(r()*5);if(y===x)y=x%5+1;S.ko[m.k]=Object.assign(S.ko[m.k]||{},{sa:String(x),sb:String(y)})}});
+  return true;
+}
+function gcard(gi,Q){
+  const rows=stand(gi).map(x=>`<tr class="${Q.has(x.t)?'q':''}${WD(x.t)?' wd':''}"><td>${x.cl+1}${x.tie?"=":""}</td><td><span ${SWAP()?`data-t="${x.t}"`:""} class="${S.sel===x.t?'sel':''}">${tl(x.t)}</span></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td><b>${x.pts}</b></td></tr>`).join("");
+  return `<div class="card"><h3>${S.groups.length===1?"League table":"Group "+String.fromCharCode(65+gi)} · ${S.groups[gi].length} teams</h3><table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr>${rows}</table><div class="scroll" style="max-height:260px">${mlist(gi)}</div></div>`;
+}
+const woSel=(at,i,a,b,v)=>`<select class="wo" ${at}="${i}"><option value="">Played</option><option value="a" ${v==="a"?"selected":""}>W/O: ${esc(nm(a))} wins</option><option value="b" ${v==="b"?"selected":""}>W/O: ${esc(nm(b))} wins</option></select>`;
+const woTxt=r=>r==="a"?"◀ W/O":"W/O ▶";
+function mrow(m,i,uni){
+  if(S.edit===i){const o=S.groups[m.g].map(t=>`<option value="${t}">${esc(nm(t))}</option>`).join("");return `<div class="gm"><select id="ea">${o}</select><span style="flex:none">vs</span><select id="eb">${o}</select></div><div class="when"><button class="btn s" data-es="${i}">Save</button> <button class="btn g s" data-ec="1">Cancel</button></div>`}
+  const r=res(m),wo=r&&(m.wo||win(m)==="");
+  const sc=EDIT()&&!wo?`<input class="sc" type="number" min="0" data-g="${i}" data-s="a" value="${m.sa}"> - <input class="sc" type="number" min="0" data-g="${i}" data-s="b" value="${m.sb}">`:(wo?woTxt(r):(r?`${m.sa} - ${m.sb}`:"vs"));
+  const wh=EDIT()?`<input class="dt" type="datetime-local" data-gw="${i}" value="${m.tm||""}"> ${woSel("data-wo",i,m.a,m.b,m.wo)}`+(r?"":` <button class="btn g s" data-ed="${i}">Edit</button>`):(m.tm&&!uni?fmtT(m.tm):"");
+  return `<div class="gm"><span>${esc(nm(m.a))}</span><span class="sx">${sc}</span><span>${esc(nm(m.b))}</span></div>`+(wh?`<div class="when">${wh}</div>`:"");
+}
+function mlist(gi){
+  let last=0,h="",uni=false;
+  S.gm.forEach((m,i)=>{
+    if(m.g!==gi)return;
+    if(m.rd!==last){
+      last=m.rd;const tms=new Set(S.gm.filter(x=>x.g===gi&&x.rd===m.rd).map(x=>x.tm||"")),v=tms.size===1?[...tms][0]:"";uni=v!=="";
+      h+=`<div class="rh"><span>Round ${m.rd}</span>${EDIT()?`<input class="dt" type="datetime-local" data-rs="${gi}-${m.rd}" value="${v}">`:(uni?`<span style="font:500 12px Barlow,Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut)">${fmtT(v)}</span>`:"")}</div>`;
+    }
+    h+=mrow(m,i,uni);
+  });
+  return h;
+}
+function kcard(m,first){
+  const wof=m.wo||((m.a>=0&&WD(m.a)||m.b>=0&&WD(m.b))&&m.w>=0);
+  const row=(t,s,side)=>{const iw=m.w===t&&t>=0;return `<div class="kr${iw?' win':''}${t<0?' dim':''}"><span class="kn ${S.sel===t&&t>=0?'sel':''}" ${SWAP()&&first&&t>=0?`data-t="${t}"`:""}>${tn(t)}</span>${wof?`<b>${iw?"W/O":"–"}</b>`:EDIT()&&m.a>=0&&m.b>=0?`<input class="sc" type="number" min="0" data-k="${m.k}" data-s="${side}" value="${s}">`:`<b>${s===""?"–":s}</b>`}</div>`};
+  const when=EDIT()?(m.a>=0&&m.b>=0?`<div class="when"><input class="dt" type="datetime-local" data-kt="${m.k}" value="${m.tm||""}"> ${woSel("data-kw",m.k,m.a,m.b,m.wo)}</div>`:""):(m.tm?`<div class="when">${fmtT(m.tm)}</div>`:"");
+  return `<div class="km">${row(m.a,m.sa,"a")}${row(m.b,m.sb,"b")}${when}</div>`;
+}
+function tbrow(m,i){
+  const r=tbr(m),sc=EDIT()&&!m.wo?`<input class="sc" type="number" min="0" data-tb="${i}" data-s="a" value="${m.sa}"> - <input class="sc" type="number" min="0" data-tb="${i}" data-s="b" value="${m.sb}">`:(m.wo?woTxt(m.wo):(r?`${m.sa} - ${m.sb}`:"vs"));
+  const wh=EDIT()?`<input class="dt" type="datetime-local" data-tbt="${i}" value="${m.tm||""}"> ${woSel("data-tw",i,m.a,m.b,m.wo)}`:(m.tm?fmtT(m.tm):"");
+  return `<div class="gm"><span>${esc(nm(m.a))}</span><span class="sx">${sc}</span><span>${esc(nm(m.b))}</span></div>`+(wh?`<div class="when">${wh}</div>`:"");
+}
+function tbpanel(){
+  const items=ties().map((t,i)=>{
+    const names=t.teams.map(x=>esc(nm(x))).join(", "),where=t.g==="x"?"the runners-up ranking":S.groups.length>1?"Group "+String.fromCharCode(65+t.g):"the table";
+    const ex=S.tb.some(m=>t.teams.includes(m.a)&&t.teams.includes(m.b)&&!tbr(m));
+    return `<div class="row2"><span><b>Tiebreaker needed</b> in ${where}: ${names}<br><span class="mut">${t.teams.length===2?(ex?"Tiebreaker match is listed below. No draws.":"One match decides who goes through."):"Several teams are level. Admins can create matches two at a time, or set the order with Edit knockout slots."}</span></span>${EDIT()&&!ex?`<button class="btn s" data-tbc="${i}">Create match</button>`:""}</div>`}).join("");
+  const list=S.tb.map(tbrow).join("");
+  return items||list?`<h2>Tie<b>breakers</b></h2><div class="card" style="margin-top:0">${items}${list}</div>`:"";
+}
+function teamsList(){
+  const q=$("tq").value.trim().toLowerCase();
+  $("tl").innerHTML=T.map((t,i)=>i).filter(i=>!q||(nm(i)+" "+T[i].p.join(" ")).toLowerCase().includes(q)).map(i=>`<div class="row2"><span><b class="kn">${i+1}. ${esc(nm(i))}</b><i class="sb ${SOLO(i)?'':'d'}">${SOLO(i)?"SOLO":"DUO"}</i>${WD(i)?'<i class="sb" style="background:var(--mut)">WITHDRAWN</i>':""}<br><span class="mut">${T[i].p.map(esc).join(" + ")}</span></span>${S.reg?`<button class="btn g s" data-rm="${i}">Remove</button>`:`<button class="btn g s" data-wd="${i}">${WD(i)?"Reinstate":"Withdraw"}</button>`}</div>`).join("")||'<div class="mut">No team found.</div>';
+}
+function render(){
+  const lock=hasRes(),g=S.groups.length,ch=champ(),k=hasKO()?K():0;
+  const sol=T.filter((t,i)=>SOLO(i)).length;let Z=2;while(Z<k)Z*=2;
+  const stage=ch>=0?"Complete":hasKO()?(S.fmt==="ko"||qdone()?"Knockout":S.fmt==="ltko"?"League stage":"Group stage"):(gdone()&&S.gm.length?"Complete":S.fmt==="league"?"League stage":"Group stage");
+  $("stats").innerHTML=[["Teams registered",S.n],["Prize pool","25K"],["Week",S.wk+" / 4"],["Stage",stage],["Draw",S.reg?"Draft":"#"+S.seed+(lock?" · locked":"")]].map(x=>`<div class="st"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+  const need=k-g,uneven=new Set(sz(g||1)).size>1,bye=Z>k?` (${Z-k} bye${Z-k>1?"s":""} for the top seeds)`:"";
+  let f;
+  if(S.fmt==="ko")f=`knockout, ${S.n} teams${bye}`;
+  else if(S.fmt==="league")f=`single table, everyone plays everyone once (${S.gm.length} matches), no knockout`;
+  else if(S.fmt==="groups")f=`${g} group${g>1?"s":""}, no knockout`;
+  else if(S.fmt==="ltko")f=`single table (${S.gm.length} matches), then the top ${k} go to a ${k}-team knockout${bye}`;
+  else f=`${g} groups, then a ${k}-team knockout${bye}. ${need>0?`Group winners plus the best ${need} runners-up go through.`:need===0?"Group winners go through.":`The best ${k} group winners go through.`}`;
+  $("fmt").textContent=`${S.n-sol} duos · ${sol} solos. Format: ${f}.`+(g>1&&uneven?" Groups differ in size, so teams are compared by points per game across groups.":"")+(g?" Win 3, draw 1, loss 0. A draw means the score was level when time ran out. Ties: head-to-head, then most wins, then a tiebreaker match.":"");
+  $("champ").innerHTML=ch>=0?`<div class="champ">🏆 Week ${S.wk} champion: ${esc(nm(ch))}</div>`:"";
+  $("pwn").innerHTML=S.wk>1?`<div class="pw">${PW.slice(0,S.wk-1).map((n,i)=>`<div>Week ${i+1} champion<b>🏆 ${esc(n)}</b></div>`).join("")}</div>`:`<div class="mut">No previous winners yet. This is the first week of the cycle.</div>`;
+  const Q=hasKO()&&S.fmt!=="ko"&&qdone()?new Set(seeds()):new Set();
+  $("groups").innerHTML=g?`<h2>${g===1?"League":"Group"} <b>${g===1?"Table":"Stage"}</b></h2><div class="gg">${S.groups.map((_,i)=>gcard(i,Q)).join("")}</div>`:"";
+  $("tbp").innerHTML=tbpanel();
+  const R=bracket(),nmr={32:"Round of 64",16:"Round of 32",8:"Round of 16",4:"Quarter-finals",2:"Semi-finals",1:"Final"};
+  const ovn=S.ov?'<div class="mut" style="margin-bottom:6px">The first-round slots were set manually by the admins.</div>':"";
+  const wait=!gdone()?"Slots fill in when every group or table match has a result.":!qdone()?"Waiting for a tiebreaker (see Tiebreakers above).":"";
+  $("ko").innerHTML=R.length?`<h2>Knockout <b>Stage</b></h2>${ovn}${S.ovEdit?ovEditor(R):(S.adm&&!S.reg?'<button class="btn g s" id="ove" style="margin-bottom:8px">Edit knockout slots</button>':"")}<div class="br">${R.map((M,r)=>`<div class="rd"><h3>${nmr[M.length]||"Round "+(r+1)}</h3>${M.map(m=>kcard(m,r===0)).join("")}</div>`).join("")}</div>`+(wait?`<div class="mut">${wait}</div>`:""):"";
+  $("rl").innerHTML=rulesHTML(S.rules);
+  $("rg").textContent=S.reg?"Close registration & draw":"Reopen registration";
+  $("fm").value=S.fmt;
+  $("gsl").style.display=S.fmt==="groups"||S.fmt==="gko"?"flex":"none";
+  $("ksl").style.display=hasKO()&&S.fmt!=="ko"?"flex":"none";
+  {const r=gR();let h="";for(let x=r[0];x<=r[1];x++)h+=`<option value="${x}" ${x===g?"selected":""}>${x} group${x>1?"s":""} (${sz(x).join(",")})</option>`;$("gs").innerHTML=h}
+  $("ks").innerHTML=KOPT().map(x=>`<option ${x===k?"selected":""}>${x}</option>`).join("");
+  if(S.edit>=0&&$("ea")){const m=S.gm[S.edit];$("ea").value=m.a;$("eb").value=m.b}
+  apanel();
+  teamsList();
+}
+
+
+function apanel(){
+  const P=S.pend.map(p=>`<div class="row2"><span>${esc(p.txt)}<br><span class="mut">Sent by captain with screenshot</span></span><span style="display:flex;gap:6px"><button class="btn s" data-ap="${p.id}">Approve</button><button class="btn g s" data-rj="${p.id}">Reject</button></span></div>`).join("")||'<div class="mut">None. Try “Simulate captain submissions”.</div>';
+  const L=S.log.map(l=>`<div class="row2"><span>${esc(l.x)}</span><span class="mut">${l.t} · ${esc(l.w)}</span></div>`).join("")||'<div class="mut">No activity yet.</div>';
+  $("apanel").innerHTML=`<div class="cols" style="margin-top:12px"><div class="card"><h3>Pending results (${S.pend.length})</h3>${P}</div><div class="card"><h3>Activity log</h3>${L}</div></div>`;
+}
+function ovEditor(R){
+  const o=v=>`<option value="-2" ${v===-2?"selected":""}>TBD</option><option value="-1" ${v===-1?"selected":""}>BYE</option>`+T.map((t,i)=>`<option value="${i}" ${v===i?"selected":""}>${esc(t.n)}${WD(i)?" (withdrawn)":""}</option>`).join("");
+  return `<div class="card" style="margin-top:0"><h3>Edit knockout slots${S.ov?" · manual override active":""}</h3><div class="mut">Choose who plays in each first-round match. This overrides the group results, for example after a withdrawal.</div><div class="scroll" style="max-height:300px">${R[0].map((m,i)=>`<div class="gm"><select data-ov="${2*i}">${o(m.a)}</select><span style="flex:none">vs</span><select data-ov="${2*i+1}">${o(m.b)}</select></div>`).join("")}</div><div class="bar"><button class="btn s" id="ovs">Save slots</button><button class="btn g s" id="ovc">Use group results</button><button class="btn g s" id="ovx">Close</button></div></div>`;
+}
+const ready=()=>{if(S.reg){note("Close registration first. That publishes the draw.");return false}return true};
+function relay(){S.wd=new Set();S.kn=0;S.g=0;S.order=[];S.sel=-1;sync();layout()}
+document.addEventListener("click",e=>{
+  if(!S.adm)return;
+  const wd=e.target.closest("[data-wd]"),tc=e.target.closest("[data-tbc]"),eid=e.target.id;
+  if(wd){const i=+wd.dataset.wd;if(S.wd.has(i)){S.wd.delete(i);lg("Reinstated: "+nm(i));note(nm(i)+" reinstated.")}else{S.wd.add(i);lg("Withdrew: "+nm(i));note(nm(i)+" withdrew. Unplayed matches go to the opponents as walkovers.")}render();return}
+  if(tc){const t=ties()[+tc.dataset.tbc];if(!t)return;S.tb.push({g:t.g,a:t.teams[0],b:t.teams[1],sa:"",sb:"",wo:"",tm:""});lg("Tiebreaker created: "+nm(t.teams[0])+" v "+nm(t.teams[1]));note("Tiebreaker match created. Enter its score or set a time.");render();return}
+  if(eid==="ove"){S.ovEdit=true;render();return}
+  if(eid==="ovx"){S.ovEdit=false;render();return}
+  if(eid==="ovc"){if(koRes()){note("Knockout results exist, so slots can’t be changed.");return}S.ov=null;S.ovEdit=false;lg("Knockout slots back to group results");note("");render();return}
+  if(eid==="ovs"){
+    if(koRes()){note("Knockout results exist, so slots can’t be changed.");return}
+    const arr=[];document.querySelectorAll("[data-ov]").forEach(x=>{arr[+x.dataset.ov]=+x.value});
+    const real=arr.filter(v=>v>=0);if(new Set(real).size!==real.length){note("A team can only be in one slot.");return}
+    S.ov=arr;S.ovEdit=false;lg("Knockout slots set manually");note("Slots saved. They override the group results.");render();return;
+  }
+  const ed=e.target.closest("[data-ed]"),es=e.target.closest("[data-es]"),ec=e.target.closest("[data-ec]");
+  if(ed){S.edit=+ed.dataset.ed;render();return}
+  if(ec){S.edit=-1;render();return}
+  if(es){
+    const i=+es.dataset.es,m=S.gm[i],a=+$("ea").value,b=+$("eb").value;
+    if(a===b){note("Pick two different teams.");return}
+    if(S.gm.some((x,j)=>j!==i&&x.g===m.g&&((x.a===a&&x.b===b)||(x.a===b&&x.b===a)))){note("That pairing already exists in this group.");return}
+    lg("Fixture changed: "+nm(m.a)+" v "+nm(m.b)+" to "+nm(a)+" v "+nm(b));m.a=a;m.b=b;S.edit=-1;note("Fixture updated.");render();return
+  }
+  const ap=e.target.closest("[data-ap]"),rj=e.target.closest("[data-rj]"),rm=e.target.closest("[data-rm]"),t=e.target.closest("[data-t]");
+  if(ap){const i=S.pend.findIndex(p=>p.id===+ap.dataset.ap);if(i<0)return;const p=S.pend[i];if(p.k==="g"){S.gm[p.ref].sa=p.sa;S.gm[p.ref].sb=p.sb}else S.ko[p.ref]=Object.assign(S.ko[p.ref]||{},{sa:p.sa,sb:p.sb});S.pend.splice(i,1);lg("Approved: "+p.txt);render();return}
+  if(rj){const i=S.pend.findIndex(p=>p.id===+rj.dataset.rj);if(i>=0){lg("Rejected: "+S.pend[i].txt);S.pend.splice(i,1);render()}return}
+  if(rm){if(!S.reg||hasRes()){note("Registration is closed, so teams can’t be removed.");return}const i=+rm.dataset.rm,n=nm(i);T.splice(i,1);relay();lg("Removed: "+n);note("");render();return}
+  if(!t||!SWAP())return;
+  const id=+t.dataset.t;
+  if(S.sel<0){S.sel=id;render();note("Now click the team to swap with.");return}
+  if(S.sel!==id){const a=S.order.indexOf(S.sel),b=S.order.indexOf(id);[S.order[a],S.order[b]]=[S.order[b],S.order[a]];lg("Swapped "+nm(S.sel)+" and "+nm(id));note("Swapped "+nm(S.sel)+" and "+nm(id)+".");S.sel=-1;layout()}else{S.sel=-1;note("")}
+  render();
+});
+document.addEventListener("change",e=>{
+  const i=e.target;
+  if(i.classList.contains("dt")){
+    if(i.dataset.gw!==undefined)S.gm[+i.dataset.gw].tm=i.value;
+    else if(i.dataset.kt!==undefined){const k=i.dataset.kt;S.ko[k]=S.ko[k]||{sa:"",sb:""};S.ko[k].tm=i.value}
+    else if(i.dataset.tbt!==undefined)S.tb[+i.dataset.tbt].tm=i.value;
+    else if(i.dataset.rs!==undefined){const[gi,rd]=i.dataset.rs.split("-").map(Number);S.gm.forEach(m=>{if(m.g===gi&&m.rd===rd)m.tm=i.value})}
+    lg("Schedule updated");note("");render();return;
+  }
+  if(i.classList.contains("wo")){
+    const v=i.value;
+    if(i.dataset.wo!==undefined){const m=S.gm[+i.dataset.wo];m.wo=v;if(v)m.sa=m.sb="";lg((v?"Walkover: ":"Walkover cleared: ")+nm(m.a)+" v "+nm(m.b))}
+    else if(i.dataset.kw!==undefined){const k=i.dataset.kw;S.ko[k]=Object.assign(S.ko[k]||{sa:"",sb:""},{wo:v});if(v)S.ko[k].sa=S.ko[k].sb="";lg(v?"Walkover in a knockout match":"Walkover cleared in a knockout match")}
+    else{const m=S.tb[+i.dataset.tw];m.wo=v;if(v)m.sa=m.sb="";lg("Walkover set in a tiebreaker")}
+    note("");render();return;
+  }
+  if(!i.classList.contains("sc"))return;
+  const v=i.value===""?"":String(Math.max(0,Math.floor(+i.value)));let txt="";
+  if(i.dataset.tb!==undefined){const m=S.tb[+i.dataset.tb];m["s"+i.dataset.s]=v;if(tbr(m))txt="Tiebreaker: "+nm(m.a)+" "+m.sa+" - "+m.sb+" "+nm(m.b)}
+  else if(i.dataset.g!==undefined){const m=S.gm[+i.dataset.g];m["s"+i.dataset.s]=v;if(has(m))txt=`${nm(m.a)} ${m.sa} - ${m.sb} ${nm(m.b)}`}
+  else{const k=i.dataset.k;S.ko[k]=S.ko[k]||{sa:"",sb:""};S.ko[k]["s"+i.dataset.s]=v;const m=bracket().flat().find(x=>x.k===k);if(m&&has(S.ko[k]))txt=`${nm(m.a)} ${m.sa} - ${m.sb} ${nm(m.b)}`}
+  if(txt)lg("Result entered: "+txt);note("");render();
+});
+$("go").onclick=()=>{const w=ADM[$("pw").value.trim().toLowerCase()];$("pw").value="";if(!w){note("Wrong password.");return}S.auth=w;S.adm=true;$("gate").style.display="none";$("app").style.display="block";$("rt").value=S.rules;lg("Signed in");note("Signed in as "+w+".");render()};
+$("lk").onclick=()=>{S.auth="";S.adm=false;S.sel=-1;$("app").style.display="none";$("gate").style.display="block";note("")};
+$("ad").onclick=()=>{
+  if(!S.reg||hasRes()){note("Registration is closed.");return}
+  if(T.length>=64){note("Demo limit is 64 teams.");return}
+  const n=$("tn").value.trim(),a=$("p1").value.trim(),b=$("p2").value.trim();
+  if(!n||!a){note("Enter a team name and at least one player.");return}
+  if(T.some(t=>t.n.toLowerCase()===n.toLowerCase())){note("That team name is taken.");return}
+  T.push({n,p:b?[a,b]:[a]});$("tn").value=$("p1").value=$("p2").value="";relay();lg("Registered: "+n+(b?" (duo)":" (solo)"));note("");render();
+};
+$("rg").onclick=()=>{
+  if(S.reg){if(T.length<4){note("You need at least 4 teams.");return}S.reg=false;S.seed=Math.floor(Math.random()*900000)+100000;S.order=[];layout();lg("Registration closed, draw #"+S.seed+" published");note("Registration closed. Draw #"+S.seed+" published.")}
+  else{if(hasRes()){note("Results exist, so registration can’t reopen.");return}S.reg=true;S.sel=-1;lg("Registration reopened");note("Registration reopened. The draw is a draft again.")}
+  render();
+};
+$("rd").onclick=()=>{if(!ready())return;if(hasRes()){note("Draw is locked because results exist. Reset the week to redraw.");return}S.seed=Math.floor(Math.random()*900000)+100000;S.order=[];S.sel=-1;layout();lg("Draw #"+S.seed+" published");note("New draw #"+S.seed+" published.");render()};
+$("fm").onchange=()=>{if(hasRes()){note("Format is locked because results exist.");render();return}S.fmt=$("fm").value;S.g=0;S.kn=0;layout();lg("Format set to "+FM[S.fmt]);note("");render()};
+$("ks").onchange=()=>{if(Object.values(S.ko).some(m=>m.sa!==""||m.sb!=="")){note("Knockout size is locked because knockout results exist.");render();return}S.kn=+$("ks").value;lg("Knockout size set to "+S.kn);render()};
+$("rv").onclick=()=>{S.rules=$("rt").value;lg("Rules updated");note("Rules saved.");render()};
+$("rr").onclick=()=>{S.rules=RULES0;$("rt").value=RULES0;lg("Rules restored to sample");render()};
+$("gs").onchange=()=>{if(hasRes()){note("Groups are locked because results exist.");render();return}S.g=+$("gs").value;layout();lg("Groups set to "+S.g);render()};
+$("wk").onchange=()=>{S.wk=+$("wk").value;lg("Current week set to "+S.wk);render()};
+$("rs").onclick=()=>{S.wd=new Set();S.ko={};S.pend=[];S.order=[];S.sel=-1;layout();lg("Week reset");note("Week reset.");render()};
+$("fg").onclick=()=>{if(!ready())return;if(!S.gm.length){note("This format has no group or table matches.");return}fillGroups(Math.random);lg("Group results auto-filled (demo)");render()};
+$("nr").onclick=()=>{if(!ready())return;if(!qdone()){note("Finish the group matches and resolve any tiebreakers first.");return}if(!playRound(Math.random)){note("Nothing left to play.");return}lg("Round played (demo)");render()};
+$("sp").onclick=()=>{
+  if(!ready())return;const c=[];
+  if(S.gm.length&&!gdone())S.gm.forEach((m,i)=>{if(!has(m)&&!S.pend.some(p=>p.k==="g"&&p.ref===i))c.push({k:"g",ref:i,a:m.a,b:m.b})});
+  else if(qdone())bracket().flat().forEach(m=>{if(m.a>=0&&m.b>=0&&m.w===-2&&!S.pend.some(p=>p.k==="k"&&p.ref===m.k))c.push({k:"k",ref:m.k,a:m.a,b:m.b})});
+  if(!c.length){note("Nothing to submit right now.");return}
+  c.sort(()=>Math.random()-.5).slice(0,3).forEach(z=>{
+    const x=Math.floor(Math.random()*6);let y=Math.floor(Math.random()*6);if(z.k==="k"&&y===x)y=(x+1)%6;
+    S.pend.push({id:Date.now()+Math.random(),k:z.k,ref:z.ref,sa:String(x),sb:String(y),txt:`${nm(z.a)} ${x} - ${y} ${nm(z.b)}`});
+  });
+  note("Captain submissions received.");render();
+};
+$("tq").oninput=teamsList;
+
+$("gr").onclick=()=>$("rules").scrollIntoView({behavior:"smooth"});
+layout();
+</script>
+</body>
+</html>
