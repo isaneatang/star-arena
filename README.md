@@ -1,6 +1,10 @@
-# Star Arena apps
+# Star Arena possible feats
 
-Two small web apps for the Stack Arena community. Both run on **Google Apps Script** and keep their data in a **Google Sheet**, so there is no server to pay for.
+Two small web features for the Stack Arena community. Both run on **Google Apps Script** for nowband keep their data in a **Google Sheet**, so there is no server to pay for. However it may be integrated into the star site in the feature.
+
+This can also be used for any gaming community to rate their players and organize a cycle or tournament.
+
+This Readme is written considering the user is utilizing a google sheet plus script, for professional devs, you can just take the idea and implement on your site. 
 
 | Folder | What it is |
 |---|---|
